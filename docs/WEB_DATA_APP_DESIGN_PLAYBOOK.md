@@ -122,7 +122,9 @@ Correct dependency direction:
 
 `filter / aggregation state → prepared view data → charts`
 
-Do not let each chart independently implement business filtering, date logic, or aggregation. After the context boundary is stable, linked hover/selection can be added when it genuinely improves comparison.
+Do not let each chart independently implement business filtering, date logic, or aggregation. A headline number, the list behind it, the chart beside it, and the caption that defines it must describe the same set: selecting "8" must show 8 rows, and the caption must say what is excluded.
+
+After the context boundary is stable, linked hover/selection can be added when it genuinely improves comparison.
 
 ## 10. Treat tooltips as transient detail, not hidden documentation
 
@@ -152,6 +154,8 @@ Before calling a visual phase complete, explicitly search for common generated-d
 - charts selected for variety rather than analytical meaning;
 - fake metrics added to fill space;
 - large-area color added only to prove a theme exists.
+
+When migrating or rebuilding an older tool, do not exempt inherited screens because they match the original. Fidelity to the old look is a reason to keep numbers and terms, not a reason to skip these rules; record any exception with who accepted it.
 
 The fix is not "make it plain." Every visible choice should be explainable by hierarchy, comparison, interaction, or state.
 

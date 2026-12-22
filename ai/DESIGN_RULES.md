@@ -11,7 +11,7 @@ For how to structure the analytical experience itself — information hierarchy,
 - Minimum body text size: 14px for Latin script; 15–16px where Traditional Chinese and Latin mix in the same view (CJK glyphs need a slightly larger point size than Latin for equivalent legibility at normal desktop distance). Confirm the real number against the target audience/device before shipping, and record it in `docs/DECISIONS.md` once chosen — don't leave it implicit in component styles.
 - Fonts: self-host webfonts; do not add a runtime dependency on a remote font CDN. This matches the local-first, offline-tolerant defaults in `ai/ARCHITECTURE_RULES.md`. Confirm license and weight needs before pinning a specific family.
 - Font stack and `lang`: when the UI shows Traditional Chinese, the font stack needs a real fallback after the self-hosted family (e.g. `'PingFang TC', 'Microsoft JhengHei', 微軟正黑體`), and the page/element must declare `lang="zh-Hant"` — not `lang="en"` with Chinese text in it. Han-unified glyphs render differently per language tag even under the same font file, so a wrong `lang` can pick the wrong glyph shape even when the right font loaded correctly.
-- CJK/Latin mixed-script spacing: where UI text mixes Chinese with Latin letters, digits, or symbols in the same run (labels, table cells, generated summaries), insert a thin space (`U+2009`) at each boundary so the glyphs don't visually collide. Apply per rendered text node, not to a raw string containing markup. Reference implementation, to add at `web/src/utils/cjkSpacing.ts` once the web workflow starts:
+- CJK/Latin mixed-script spacing: where UI text mixes Chinese with Latin letters, digits, or symbols in the same run (labels, table cells, generated summaries), leave a small gap at each boundary so the glyphs don't visually collide. Prefer CSS `text-autospace: normal` where the target browsers support it (Chromium 140+): it adds the gap without changing the text, so copy, page search, and exports keep the original string; older browsers simply show no gap, and native `<select>` text and canvas-drawn chart text are not covered. Where the gap must also appear there or in older browsers, insert a thin space (`U+2009`) instead, applied per rendered text node, not to a raw string containing markup. Reference implementation, to add at `web/src/utils/cjkSpacing.ts` once the web workflow starts:
 
   ```ts
   const THIN_SPACE = " ";
@@ -62,7 +62,9 @@ For how to structure the analytical experience itself — information hierarchy,
 Every interactive element and every data-bearing region has more than one visual state; shipping only the default state is an unfinished component, not a smaller one.
 
 - Interactive elements (button, link, input, clickable card): default, hover, focus (a visible focus ring — required for accessibility, not optional polish), disabled, and loading for anything that takes over ~200ms.
+- Forms and editable settings: input that is not saved yet survives switching the item, tab, or panel, and is marked as unsaved both in the form and at the place the user returns through (list row, tab, menu). Warn before the page closes.
 - Data-bearing regions (list, table, card grid): loading (skeleton or spinner, never a blank pause), empty (a "nothing here yet" message plus the action to fix that, not a bare blank area), error (what happened plus a retry), and no-permission (an explanation, not a raw 403).
+- A failed refresh while older data is still on screen: keep the old data, and show a persistent notice with the reason, the fact that the data is the earlier one, and a retry. Never let old data pass for fresh.
 
 ## Tables
 
